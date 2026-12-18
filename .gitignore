@@ -1,0 +1,8 @@
+/target/
+/docs/
+**/*.rs.bk
+*.pdb
+*.swp
+*.swo
+*~
+.DS_Store

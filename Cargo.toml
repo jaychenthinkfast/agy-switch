@@ -1,0 +1,22 @@
+[package]
+name = "agy-switch"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-network headless Antigravity account manager ported from cc-switch agy_account logic"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/jaychenthinkfast/agy-switch"
+homepage = "https://github.com/jaychenthinkfast/agy-switch"
+keywords = ["antigravity", "agy", "cli", "account-manager"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+base64 = "0.22"
+chrono = { version = "0.4", features = ["clock"] }
+dirs = "5.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+uuid = { version = "1.10", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3.10"
