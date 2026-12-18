@@ -15,6 +15,26 @@
 
 ## 安装、构建与测试
 
+### 1. 下载预编译二进制（推荐）
+
+从 [GitHub Releases](https://github.com/jaychenthinkfast/agy-switch/releases) 按平台下载对应压缩包（Linux 包均为静态链接 `musl` 二进制，不依赖系统 `glibc` 版本，通用兼容各发行版与容器）：
+
+| 平台 | 产物文件 |
+| :--- | :--- |
+| Linux `x86_64`（Intel / AMD 64 位） | `agy-switch-<tag>-linux-x86_64.tar.gz` |
+| Linux `arm64`（ARM 64 位） | `agy-switch-<tag>-linux-arm64.tar.gz` |
+| macOS `arm64`（Apple Silicon） | `agy-switch-<tag>-macos-arm64.tar.gz` |
+
+解压并安装到 `$PATH` 示例（以 Linux `x86_64` 为例）：
+
+```sh
+tar -xzf agy-switch-v0.1.1-linux-x86_64.tar.gz
+mkdir -p ~/.local/bin
+install -m 755 agy-switch-v0.1.1-linux-x86_64/agy-switch ~/.local/bin/agy-switch
+```
+
+### 2. 从源码构建
+
 仅依赖标准 Rust 工具链：
 
 ```sh

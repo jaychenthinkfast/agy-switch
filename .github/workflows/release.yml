@@ -10,20 +10,21 @@ permissions:
 
 jobs:
   build:
-    name: Build (${{ matrix.target }})
+    name: Build (${{ matrix.asset }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
-          - os: ubuntu-latest
             target: x86_64-unknown-linux-musl
+            asset: linux-x86_64
           - os: ubuntu-24.04-arm
-            target: aarch64-unknown-linux-gnu
+            target: aarch64-unknown-linux-musl
+            asset: linux-arm64
           - os: macos-latest
             target: aarch64-apple-darwin
+            asset: macos-arm64
 
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +44,7 @@ jobs:
         shell: bash
         run: |
           TAG="${GITHUB_REF_NAME}"
-          PKG="agy-switch-${TAG}-${{ matrix.target }}"
+          PKG="agy-switch-${TAG}-${{ matrix.asset }}"
           mkdir -p dist "${PKG}"
           cp "target/${{ matrix.target }}/release/agy-switch" "${PKG}/"
           cp LICENSE README.md "${PKG}/"
@@ -52,7 +53,7 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: dist-${{ matrix.target }}
+          name: dist-${{ matrix.asset }}
           path: dist/*.tar.gz
 
   publish:
