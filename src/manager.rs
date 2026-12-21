@@ -627,14 +627,21 @@ impl AccountManager {
         }
     }
 
-    /// Abort an in-progress `add-start` and restore the previous live file if the target is still empty.
+    /// Abort an in-progress `add-start` and restore the previous live file if the target is still empty
+    /// or only contains logged-out metadata without tokens.
     pub fn add_cancel(&self) -> Result<AddCancelReport, String> {
         let pending = self
             .load_pending()?
             .ok_or_else(|| "No add-account flow is in progress.".to_string())?;
 
+        let live_is_empty = match self.live.read_raw()? {
+            None => true,
+            Some(raw) => decode_credential_json(&raw)
+                .is_ok_and(|credential| is_logged_out_metadata(&credential)),
+        };
+
         let mut restored = false;
-        if self.live.read_raw()?.is_none() {
+        if live_is_empty {
             if let Some(ref raw) = pending.restore_raw {
                 self.live.write_raw(raw, false)?;
                 restored = true;
@@ -657,10 +664,10 @@ impl AccountManager {
         label: Option<String>,
         fallback_email: Option<&str>,
     ) -> Result<AddFinishReport, String> {
-        self.add_start()?;
+        let started = self.add_start()?;
         eprintln!(
             "Cleared live credentials at {}.",
-            self.live.token_file.display()
+            started.target_file.display()
         );
         eprintln!(
             "Sign in via official Antigravity / agy now (waiting up to {}s; Ctrl+C leaves pending state recoverable via `add-cancel`)...",
@@ -1140,6 +1147,18 @@ mod tests {
         let canceled = mgr.add_cancel().unwrap();
         assert!(canceled.restored_previous_live);
         assert_eq!(fs::read_to_string(&token_file).unwrap(), raw);
+
+        // Logged-out metadata written during an aborted login should still allow restore.
+        mgr.add_start().unwrap();
+        let metadata_only = json!({
+            "auth_method": "consumer",
+            "writer_id": "w-1",
+            "token": {}
+        });
+        fs::write(&token_file, serde_json::to_vec(&metadata_only).unwrap()).unwrap();
+        let canceled_after_logout = mgr.add_cancel().unwrap();
+        assert!(canceled_after_logout.restored_previous_live);
+        assert_eq!(fs::read_to_string(&token_file).unwrap(), raw);
     }
 
     #[test]
@@ -1269,12 +1288,13 @@ mod tests {
         assert!(!unified_file.exists());
         assert!(!scope_file.exists());
 
-        // Switch from legacy to unified: creates flag & writes unified file.
+        // Switch from legacy to unified: creates flag, writes unified file, and cleans up legacy file.
         let sw_unified = mgr.switch("unified", true).unwrap();
         assert!(!sw_unified.already_current);
         assert_eq!(sw_unified.target_file, unified_file);
         assert!(flag_file.is_file());
         assert!(unified_file.is_file());
+        assert!(!legacy_file.exists());
     }
 
     #[test]

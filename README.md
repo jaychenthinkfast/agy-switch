@@ -28,9 +28,9 @@
 解压并安装到 `$PATH` 示例（以 Linux `x86_64` 为例）：
 
 ```sh
-tar -xzf agy-switch-v0.1.1-linux-x86_64.tar.gz
+tar -xzf agy-switch-v0.1.2-linux-x86_64.tar.gz
 mkdir -p ~/.local/bin
-install -m 755 agy-switch-v0.1.1-linux-x86_64/agy-switch ~/.local/bin/agy-switch
+install -m 755 agy-switch-v0.1.2-linux-x86_64/agy-switch ~/.local/bin/agy-switch
 ```
 
 ### 2. 从源码构建
@@ -71,12 +71,12 @@ cargo install --git https://github.com/jaychenthinkfast/agy-switch
 | 配置项 | 命令行参数 | 环境变量 | 默认值 |
 | :--- | :--- | :--- | :--- |
 | 线上凭据文件 | `--target-file <PATH>` | `AGY_ACCOUNT_TARGET_FILE` | `$HOME/.gemini/jetski-standalone-oauth-token` |
-| Scope 缓存目录 | `--scope-dir <DIR>` | `AGY_ACCOUNT_SCOPE_DIR` | `$XDG_CONFIG_HOME/{antigravity,Antigravity}`（默认 `$HOME/.config/...`） |
+| Scope 缓存目录 | `--scope-dir <DIR>` | `AGY_ACCOUNT_SCOPE_DIR` | Linux: `$XDG_CONFIG_HOME/{antigravity,Antigravity}`（默认 `$HOME/.config/...`）；macOS 额外包含 `$HOME/Library/Application Support/{antigravity,Antigravity}` |
 | 本地账号库目录 | — | `AGY_ACCOUNT_DATA_DIR` | `$HOME/.agy_account_cli` |
 
 > **两种官方客户端凭据路径说明**：
-> - Cursor 扩展拉起的 `agy --hub --app_data_dir=antigravity` 使用默认路径 `~/.gemini/jetski-standalone-oauth-token`；当 `~/.gemini/antigravity-unified-session` 存在（Unified Google Session）时，自动按双槽位协议路由至 `~/.gemini/jetski-standalone-oauth-token-unified`，并支持新旧槽位双向切换。
-> - 终端直接运行的独立 `agy` CLI 使用 `~/.gemini/antigravity-cli/antigravity-oauth-token`（操作时通过 `--target-file` 或 `AGY_ACCOUNT_TARGET_FILE` 指定，保持单文件模式）。
+> - Cursor 扩展拉起的 `agy --hub --app_data_dir=antigravity` 使用默认路径 `~/.gemini/jetski-standalone-oauth-token`；当 `~/.gemini/jetski-standalone-oauth-token-unified-session` 存在（Unified Google Session）时，自动按双槽位协议路由至 `~/.gemini/jetski-standalone-oauth-token-unified`，并支持新旧槽位双向切换。
+> - 终端直接运行的独立 `agy` CLI 使用 `~/.gemini/antigravity-cli/antigravity-oauth-token`（操作时通过 `--target-file` 或 `AGY_ACCOUNT_TARGET_FILE` 指定），同样支持双槽位协议（`antigravity-oauth-token-unified` + `antigravity-oauth-token-unified-session`）；其他自定义文件名保持单文件模式。
 
 ## 命令参考
 
